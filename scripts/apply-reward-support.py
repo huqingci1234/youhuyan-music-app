@@ -78,3 +78,17 @@ if not data.startswith(b"\x89PNG\r\n\x1a\n"):
     raise SystemExit("Downloaded reward image is not a PNG")
 asset.write_bytes(data)
 print("Applied: settings entry, in-app reward dialog, original reward image.")
+
+# Give the Android app its confirmed Youhuyan application ID. Keep the upstream
+# Kotlin namespace intact so source/resource package paths remain stable.
+gradle_file = Path("android/app/build.gradle.kts")
+gradle_source = gradle_file.read_text(encoding="utf-8")
+old_application_id = 'applicationId = "com.dd3boh.outertune"'
+new_application_id = 'applicationId = "com.youhuyan.music"'
+if new_application_id not in gradle_source:
+    if old_application_id not in gradle_source:
+        raise SystemExit("Cannot locate upstream applicationId; refusing to guess")
+    gradle_source = gradle_source.replace(old_application_id, new_application_id, 1)
+    gradle_file.write_text(gradle_source, encoding="utf-8")
+print("Applied: Android applicationId com.youhuyan.music.")
+
