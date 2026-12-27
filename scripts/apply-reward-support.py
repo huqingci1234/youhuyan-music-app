@@ -105,7 +105,7 @@ for label_file in (
         import re
         label_source, count = re.subn(
             r'(<string name="app_name">).*?(</string>)',
-            r'\\1尤湖沿音乐\\2',
+            r'\1尤湖沿音乐\2',
             label_source,
             count=1,
         )
