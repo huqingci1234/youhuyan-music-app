@@ -5,7 +5,7 @@ settings = Path("android/app/src/main/java/com/dd3boh/outertune/ui/screens/setti
 source = settings.read_text(encoding="utf-8")
 
 imports = [
-    ("import androidx.compose.foundation.layout.Column\n", "import androidx.compose.foundation.Image\nimport androidx.compose.foundation.layout.Column\n"),
+    ("import androidx.compose.foundation.layout.Spacer\n", "import androidx.compose.foundation.Image\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Spacer\n"),
     ("import androidx.compose.material3.ExperimentalMaterial3Api\n", "import androidx.compose.material3.AlertDialog\nimport androidx.compose.material3.ExperimentalMaterial3Api\n"),
     ("import androidx.compose.ui.res.stringResource\n", "import androidx.compose.ui.res.painterResource\nimport androidx.compose.ui.res.stringResource\n"),
     ("import androidx.compose.material3.Text\n", "import androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\n"),
