@@ -92,3 +92,24 @@ if new_application_id not in gradle_source:
     gradle_file.write_text(gradle_source, encoding="utf-8")
 print("Applied: Android applicationId com.youhuyan.music.")
 
+
+# Replace the upstream launcher label with the confirmed Youhuyan product name.
+for label_file in (
+    Path("android/app/src/main/res/values/app_name.xml"),
+    Path("android/app/src/debug/res/values/app_name.xml"),
+):
+    if label_file.exists():
+        label_source = label_file.read_text(encoding="utf-8")
+        if "<string name=\"app_name\">" not in label_source:
+            raise SystemExit(f"Cannot locate app_name in {label_file}")
+        import re
+        label_source, count = re.subn(
+            r'(<string name="app_name">).*?(</string>)',
+            r'\\1尤湖沿音乐\\2',
+            label_source,
+            count=1,
+        )
+        if count != 1:
+            raise SystemExit(f"Failed to update app label in {label_file}")
+        label_file.write_text(label_source, encoding="utf-8")
+print("Applied: launcher name 尤湖沿音乐.")
