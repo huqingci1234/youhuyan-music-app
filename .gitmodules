@@ -1,0 +1,9 @@
+[submodule "android"]
+	path = android
+	url = https://github.com/raclen/AnhePlayer-Mobile.git
+	branch = main
+
+[submodule "ios"]
+	path = ios
+	url = https://github.com/jiajia2222/Moumusic.git
+	branch = main
