@@ -96,6 +96,28 @@ jobs:
         working-directory: android
         run: ./gradlew assembleCoreRelease --stacktrace --console=plain --max-workers=2 -DskipFormatKtlint -Dorg.gradle.jvmargs='-Xmx3g -Dfile.encoding=UTF-8 -Dkotlin.daemon.jvm.options=-Xmx2g'
 
+      - name: Rename APK files to Youhuyan Music branding
+        working-directory: android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          output = Path("app/build/outputs/apk/core/release")
+          apks = list(output.glob("*.apk"))
+          if not apks:
+              raise SystemExit("No release APKs found to rename")
+          for apk in apks:
+              name = apk.name
+              if "arm64-v8a" in name:
+                  abi = "arm64-v8a"
+              elif "armeabi-v7a" in name:
+                  abi = "armeabi-v7a"
+              else:
+                  raise SystemExit(f"Unknown APK ABI: {name}")
+              target = output / f"YouhuyanMusic-{abi}-release.apk"
+              apk.rename(target)
+              print(f"Renamed: {name} -> {target.name}")
+          PY
+
       - name: Verify package ID, APK signatures, and native libraries
         working-directory: android
         run: |
@@ -117,13 +139,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish signed APKs to GitHub Releases
+      - name: Replace upstream-named assets in GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 android/app/build/outputs/apk/core/release/*.apk \
-            --title "尤湖沿音乐 Android 正式版 v1.0.0" \
-            --notes "尤湖沿音乐 Android 正式版。\n\n包名：com.youhuyan.music\n安装前请允许安装来自此来源的应用。"
+          gh release upload v1.0.0 android/app/build/outputs/apk/core/release/*.apk --clobber
+          gh release delete-asset v1.0.0 AnhePlayer-2.1.31-core-arm64-v8a-release-331.apk --yes || true
+          gh release delete-asset v1.0.0 AnhePlayer-2.1.31-core-armeabi-v7a-release-331.apk --yes || true
 
 
       - name: Remove signing material
