@@ -9,7 +9,7 @@ on:
       - ".github/workflows/android-release.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-release:
@@ -110,6 +110,15 @@ jobs:
           path: android/app/build/outputs/apk/core/release/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish signed APKs to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 android/app/build/outputs/apk/core/release/*.apk \
+            --title "尤湖沿音乐 Android 正式版 v1.0.0" \
+            --notes "尤湖沿音乐 Android 正式版。\n\n包名：com.youhuyan.music\n安装前请允许安装来自此来源的应用。"
+
 
       - name: Remove signing material
         if: always()
