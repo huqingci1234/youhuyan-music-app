@@ -33,6 +33,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Install pinned native build tools
         run: |
           yes | sdkmanager --licenses
@@ -40,9 +45,8 @@ jobs:
 
       - name: Build WMA native libraries
         working-directory: android
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/29.0.13113456
         run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/29.0.13113456"
           bash native/wma/build.sh android-arm64-v8a
           bash native/wma/build.sh android-armeabi-v7a
 
