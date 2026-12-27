@@ -74,7 +74,7 @@ asset.parent.mkdir(parents=True, exist_ok=True)
 url = "https://raw.githubusercontent.com/huqingci1234/hmh-share/main/reward.png"
 with urlopen(url, timeout=30) as response:
     data = response.read()
-if not data.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+if not data.startswith(b"\x89PNG\r\n\x1a\n"):
     raise SystemExit("Downloaded reward image is not a PNG")
 asset.write_bytes(data)
 print("Applied: settings entry, in-app reward dialog, original reward image.")
