@@ -48,11 +48,11 @@ THIRD_PARTY_NOTICES.md   第三方来源、版权与许可证清单（待源码�
 
 ## 构建与发布
 
-- Android 构建环境、签名配置及 CI 工作流将在源码核验后按上游要求适配。
+- 已新增 GitHub Actions 双端测试构建工作流：Android 运行测试并生成 Debug APK；iOS 生成未签名 IPA。
 - iOS 构建需要 macOS 与 Xcode；IPA 的安装和分发受 Apple 签名/描述文件及侧载方式限制。
 - 签名私钥、证书密码和 keystore 不得提交到仓库；仅通过 GitHub Actions Secrets 等安全配置使用。
 - Android 正式升级包必须沿用同一签名密钥。
-- 当前尚未完成自动构建、真机测试或正式发布。
+- 首次双端 CI 已自动触发，正在运行；构建结果以 Actions 页面为准。Debug APK 仅供测试，iOS 未签名 IPA 不能直接作为已签名正式安装包。
 
 ## 当前进度
 
@@ -61,7 +61,8 @@ THIRD_PARTY_NOTICES.md   第三方来源、版权与许可证清单（待源码�
 - [x] 建立 Android 与 iOS 上游子模块关联
 - [ ] 完整拉取并核验双端源码与第三方许可证
 - [ ] 完成品牌与界面定制
-- [ ] 配置双端自动构建
+- [x] 配置双端自动测试构建工作流
+- [ ] 首次双端 CI 构建通过并核验产物
 - [ ] 完成真机测试与发布
 
 ## 声明
