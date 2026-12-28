@@ -115,6 +115,8 @@ jobs:
           import os
           from pathlib import Path
           output = Path("app/build/outputs/apk/core/release")
+          version_name = os.environ["APP_VERSION_NAME"]
+          version_code = os.environ["APP_VERSION_CODE"]
           apks = list(output.glob("*.apk"))
           if not apks:
               raise SystemExit("No release APKs found to rename")
@@ -126,7 +128,7 @@ jobs:
                   abi = "armeabi-v7a"
               else:
                   raise SystemExit(f"Unknown APK ABI: {name}")
-              target = output / f"YouhuyanMusic-{os.environ[\"APP_VERSION_NAME\"]}-core-{abi}-release-{os.environ[\"APP_VERSION_CODE\"]}.apk"
+              target = output / ("YouhuyanMusic-" + version_name + "-core-" + abi + "-release-" + version_code + ".apk")
               apk.rename(target)
               print(f"Renamed: {name} -> {target.name}")
           PY
