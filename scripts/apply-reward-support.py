@@ -113,3 +113,35 @@ for label_file in (
             raise SystemExit(f"Failed to update app label in {label_file}")
         label_file.write_text(label_source, encoding="utf-8")
 print("Applied: launcher name 尤湖沿音乐.")
+
+
+// Keep the updater bound to the Youhuyan repository. The Android directory is
+// an upstream submodule, so these changes are applied after checkout on every CI build.
+updates_file = Path("android/app/src/main/java/com/dd3boh/outertune/updates/AppRelease.kt")
+updates_source = updates_file.read_text(encoding="utf-8")
+replacements = {
+    'https://github.com/raclen/AnhePlayer-Mobile': 'https://github.com/huqingci1234/youhuyan-music-app',
+    'https://api.github.com/repos/raclen/AnhePlayer-Mobile/releases?per_page=30': 'https://api.github.com/repos/huqingci1234/youhuyan-music-app/releases?per_page=30',
+    'Regex("^(?:AnhePlayer|OuterTune)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")': 'Regex("^(?:AnhePlayer|OuterTune)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")',
+}
+for old, new in replacements.items():
+    if old not in updates_source:
+        raise SystemExit(f"Cannot locate updater setting: {old}")
+    updates_source = updates_source.replace(old, new, 1)
+updates_source = updates_source.replace(
+    'Regex("^(?:AnhePlayer|OuterTune)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")',
+    'Regex("^(?:AnhePlayer|OuterTune|YouhuyanMusic)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")',
+    1,
+)
+updates_file.write_text(updates_source, encoding="utf-8")
+print("Applied: updater reads only huqingci1234/youhuyan-music-app.")
+
+# Publish the next app version with a strictly increasing Android versionCode.
+gradle_file = Path("android/app/build.gradle.kts")
+gradle_source = gradle_file.read_text(encoding="utf-8")
+if 'versionCode = 331' not in gradle_source or 'versionName = "2.1.31"' not in gradle_source:
+    raise SystemExit("Unexpected current app version; refusing to overwrite version metadata")
+gradle_source = gradle_source.replace('versionCode = 331', 'versionCode = 332', 1)
+gradle_source = gradle_source.replace('versionName = "2.1.31"', 'versionName = "2.1.32"', 1)
+gradle_file.write_text(gradle_source, encoding="utf-8")
+print("Applied: app version 2.1.32 (332).")
