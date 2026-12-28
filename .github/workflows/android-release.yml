@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - ".github/workflows/android-release.yml"
+      - "scripts/apply-reward-support.py"
 
 permissions:
   contents: write
