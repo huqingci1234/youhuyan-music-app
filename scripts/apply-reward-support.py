@@ -164,12 +164,27 @@ updates_source = updates_source.replace(
 updates_file.write_text(updates_source, encoding="utf-8")
 print("Applied: updater reads only huqingci1234/youhuyan-music-app.")
 
-# Publish the next app version with a strictly increasing Android versionCode.
+# Keep the fork's Android version one patch ahead of the upstream version.
+# This runs on every upstream sync, so it must not pin a one-time version number.
+import re
 gradle_file = Path("android/app/build.gradle.kts")
 gradle_source = gradle_file.read_text(encoding="utf-8")
-if 'versionCode = 332' not in gradle_source or 'versionName = "2.1.32"' not in gradle_source:
-    raise SystemExit("Unexpected current app version; refusing to overwrite version metadata")
-gradle_source = gradle_source.replace('versionCode = 332', 'versionCode = 333', 1)
-gradle_source = gradle_source.replace('versionName = "2.1.32"', 'versionName = "2.1.33"', 1)
+code_match = re.search(r"(?m)^\\s*versionCode\\s*=\\s*(\\d+)\\s*$", gradle_source)
+name_match = re.search(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*
+, gradle_source)
+if not code_match or not name_match:
+    raise SystemExit("Cannot read upstream Android version metadata")
+upstream_code = int(code_match.group(1))
+upstream_name = name_match.group(1)
+parts = upstream_name.split(".")
+if len(parts) < 2 or not parts[-1].isdigit():
+    raise SystemExit(f"Unsupported upstream versionName: {upstream_name}")
+parts[-1] = str(int(parts[-1]) + 1)
+youhuyan_name = ".".join(parts)
+youhuyan_code = upstream_code + 1
+gradle_source = gradle_source[:code_match.start(1)] + str(youhuyan_code) + gradle_source[code_match.end(1):]
+name_match = re.search(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*
+, gradle_source)
+gradle_source = gradle_source[:name_match.start(1)] + youhuyan_name + gradle_source[name_match.end(1):]
 gradle_file.write_text(gradle_source, encoding="utf-8")
-print("Applied: app version 2.1.33 (333).")
+print(f"Applied: app version {youhuyan_name} ({youhuyan_code}), based on upstream {upstream_name} ({upstream_code}).")
