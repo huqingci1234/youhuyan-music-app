@@ -33,6 +33,16 @@ jobs:
       - name: Apply Youhuyan branding and reward support
         run: python3 scripts/apply-reward-support.py
 
+      - name: Read generated app version
+        working-directory: android
+        run: |
+          VERSION_NAME=$(grep -m1 -E '^[[:space:]]*versionName = ' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_CODE=$(grep -m1 -E '^[[:space:]]*versionCode = ' app/build.gradle.kts | sed -E 's/.*= ([0-9]+).*/\1/')
+          test -n "$VERSION_NAME" && test -n "$VERSION_CODE"
+          echo "APP_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "APP_RELEASE_TAG=v$VERSION_NAME" >> "$GITHUB_ENV"
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -102,6 +112,7 @@ jobs:
         working-directory: android
         run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
           output = Path("app/build/outputs/apk/core/release")
           apks = list(output.glob("*.apk"))
@@ -115,7 +126,7 @@ jobs:
                   abi = "armeabi-v7a"
               else:
                   raise SystemExit(f"Unknown APK ABI: {name}")
-              target = output / f"YouhuyanMusic-2.1.33-core-{abi}-release-333.apk"
+              target = output / f"YouhuyanMusic-{os.environ[\"APP_VERSION_NAME\"]}-core-{abi}-release-{os.environ[\"APP_VERSION_CODE\"]}.apk"
               apk.rename(target)
               print(f"Renamed: {name} -> {target.name}")
           PY
@@ -141,16 +152,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish Youhuyan Music 2.1.33 release
+      - name: Publish generated Youhuyan Music release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Replace the just-published build so v2.1.33 contains the corrected support screen.
-          gh release delete v2.1.33 --yes --cleanup-tag || true
-          gh release create v2.1.33 \
-            --title "尤湖沿音乐 Android 正式版 v2.1.33" \
-            --notes "尤湖沿音乐 Android 正式版更新。\n\n包名：com.youhuyan.music\n版本：2.1.33（333）"
-          gh release upload v2.1.33 android/app/build/outputs/apk/core/release/*.apk
+          gh release delete "$APP_RELEASE_TAG" --yes --cleanup-tag || true
+          gh release create "$APP_RELEASE_TAG" --title "尤湖沿音乐 Android 正式版 $APP_RELEASE_TAG" --notes "尤湖沿音乐 Android 正式版更新。包名：com.youhuyan.music；版本：$APP_VERSION_NAME（$APP_VERSION_CODE）"
+          gh release upload "$APP_RELEASE_TAG" android/app/build/outputs/apk/core/release/*.apk
 
 
       - name: Remove signing material
