@@ -167,9 +167,9 @@ print("Applied: updater reads only huqingci1234/youhuyan-music-app.")
 # Publish the next app version with a strictly increasing Android versionCode.
 gradle_file = Path("android/app/build.gradle.kts")
 gradle_source = gradle_file.read_text(encoding="utf-8")
-if 'versionCode = 331' not in gradle_source or 'versionName = "2.1.31"' not in gradle_source:
+if 'versionCode = 332' not in gradle_source or 'versionName = "2.1.32"' not in gradle_source:
     raise SystemExit("Unexpected current app version; refusing to overwrite version metadata")
-gradle_source = gradle_source.replace('versionCode = 331', 'versionCode = 332', 1)
-gradle_source = gradle_source.replace('versionName = "2.1.31"', 'versionName = "2.1.32"', 1)
+gradle_source = gradle_source.replace('versionCode = 332', 'versionCode = 333', 1)
+gradle_source = gradle_source.replace('versionName = "2.1.32"', 'versionName = "2.1.33"', 1)
 gradle_file.write_text(gradle_source, encoding="utf-8")
-print("Applied: app version 2.1.32 (332).")
+print("Applied: app version 2.1.33 (333).")
