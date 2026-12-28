@@ -26,6 +26,8 @@ jobs:
 
       - name: Update Android submodule to upstream main
         id: sync
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git submodule update --init android
           OLD_SHA=$(git -C android rev-parse HEAD)
@@ -44,6 +46,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: sync Android upstream $NEW_SHA"
           git push origin HEAD:main
+          gh workflow run android-release.yml --ref main
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Report sync result
