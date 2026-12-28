@@ -148,7 +148,7 @@ jobs:
           gh release delete v2.1.32 --yes --cleanup-tag || true
           gh release create v2.1.32 \
             --title "尤湖沿音乐 Android 正式版 v2.1.32" \
-            --notes "尤湖沿音乐 Android 正式版更新。\\n\\n包名：com.youhuyan.music\\n版本：2.1.32（332）"
+            --notes "尤湖沿音乐 Android 正式版更新。\n\n包名：com.youhuyan.music\n版本：2.1.32（332）"
           gh release upload v2.1.32 android/app/build/outputs/apk/core/release/*.apk
 
 
