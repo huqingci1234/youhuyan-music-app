@@ -113,7 +113,7 @@ jobs:
                   abi = "armeabi-v7a"
               else:
                   raise SystemExit(f"Unknown APK ABI: {name}")
-              target = output / f"YouhuyanMusic-{abi}-release.apk"
+              target = output / f"YouhuyanMusic-2.1.32-core-{abi}-release-332.apk"
               apk.rename(target)
               print(f"Renamed: {name} -> {target.name}")
           PY
@@ -139,13 +139,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Replace upstream-named assets in GitHub Release
+      - name: Publish Youhuyan Music 2.1.32 release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload v1.0.0 android/app/build/outputs/apk/core/release/*.apk --clobber
-          gh release delete-asset v1.0.0 AnhePlayer-2.1.31-core-arm64-v8a-release-331.apk --yes || true
-          gh release delete-asset v1.0.0 AnhePlayer-2.1.31-core-armeabi-v7a-release-331.apk --yes || true
+          gh release create v2.1.32 \
+            --title "尤湖沿音乐 Android 正式版 v2.1.32" \
+            --notes "尤湖沿音乐 Android 正式版更新。\n\n包名：com.youhuyan.music\n版本：2.1.32（332）"
+          gh release upload v2.1.32 android/app/build/outputs/apk/core/release/*.apk
 
 
       - name: Remove signing material
