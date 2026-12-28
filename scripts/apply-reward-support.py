@@ -5,9 +5,9 @@ settings = Path("android/app/src/main/java/com/dd3boh/outertune/ui/screens/setti
 source = settings.read_text(encoding="utf-8")
 
 imports = [
-    ("import androidx.compose.foundation.layout.Spacer\n", "import androidx.compose.foundation.Image\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.layout.Spacer\n"),
+    ("import androidx.compose.foundation.layout.Spacer\n", "import androidx.compose.foundation.Image\nimport androidx.compose.foundation.layout.aspectRatio\nimport androidx.compose.foundation.layout.Column\nimport androidx.compose.foundation.rememberScrollState\nimport androidx.compose.foundation.verticalScroll\nimport androidx.compose.foundation.layout.Spacer\n"),
     ("import androidx.compose.material3.ExperimentalMaterial3Api\n", "import androidx.compose.material3.AlertDialog\nimport androidx.compose.material3.ExperimentalMaterial3Api\n"),
-    ("import androidx.compose.ui.res.stringResource\n", "import androidx.compose.ui.res.painterResource\nimport androidx.compose.ui.res.stringResource\n"),
+    ("import androidx.compose.ui.res.stringResource\n", "import androidx.compose.ui.layout.ContentScale\nimport androidx.compose.ui.res.painterResource\nimport androidx.compose.ui.res.stringResource\n"),
     ("import androidx.compose.material3.Text\n", "import androidx.compose.material3.Text\nimport androidx.compose.material3.TextButton\n"),
 ]
 for old, new in imports:
@@ -23,13 +23,29 @@ replacement = """    var showDonationDialog by rememberSaveable { mutableStateOf
     if (showDonationDialog) {
         AlertDialog(
             onDismissRequest = { showDonationDialog = false },
-            title = { Text("赞赏支持") },
+            title = { Text("赞助与支持") },
             text = {
-                Column {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text("华明辉专属赞赏码")
                     Image(
                         painter = painterResource(R.drawable.reward_code),
                         contentDescription = "华明辉赞赏码",
-                        modifier = Modifier.fillMaxWidth(),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                    )
+                    Text("微信付款码")
+                    Image(
+                        painter = painterResource(R.drawable.wechat_payment_code),
+                        contentDescription = "微信付款码",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                    )
+                    Text("支付宝付款码")
+                    Image(
+                        painter = painterResource(R.drawable.alipay_payment_code),
+                        contentDescription = "支付宝付款码",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                     )
                     Text("感谢支持尤湖沿音乐的持续开发。")
                 }
@@ -69,15 +85,20 @@ if 'title = { Text("赞赏支持") }' not in source:
     source = source.replace(needle2, replacement2, 1)
 
 settings.write_text(source, encoding="utf-8")
-asset = Path("android/app/src/main/res/drawable-nodpi/reward_code.png")
-asset.parent.mkdir(parents=True, exist_ok=True)
-url = "https://raw.githubusercontent.com/huqingci1234/hmh-share/main/reward.png"
-with urlopen(url, timeout=30) as response:
-    data = response.read()
-if not data.startswith(b"\x89PNG\r\n\x1a\n"):
-    raise SystemExit("Downloaded reward image is not a PNG")
-asset.write_bytes(data)
-print("Applied: settings entry, in-app reward dialog, original reward image.")
+asset_dir = Path("android/app/src/main/res/drawable-nodpi")
+asset_dir.mkdir(parents=True, exist_ok=True)
+assets = {
+    "reward_code.png": "https://raw.githubusercontent.com/huqingci1234/youhuyan-appreciation/main/assets/appreciation/reward.png",
+    "wechat_payment_code.png": "https://raw.githubusercontent.com/huqingci1234/youhuyan-appreciation/main/assets/appreciation/wechat.png",
+    "alipay_payment_code.png": "https://raw.githubusercontent.com/huqingci1234/youhuyan-appreciation/main/assets/appreciation/alipay.png",
+}
+for filename, url in assets.items():
+    with urlopen(url, timeout=30) as response:
+        data = response.read()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise SystemExit(f"Downloaded image is not a PNG: {filename}")
+    (asset_dir / filename).write_bytes(data)
+print("Applied: settings entry, three original appreciation/payment QR codes.")
 
 # Give the Android app its confirmed Youhuyan application ID. Keep the upstream
 # Kotlin namespace intact so source/resource package paths remain stable.
