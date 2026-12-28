@@ -166,25 +166,23 @@ print("Applied: updater reads only huqingci1234/youhuyan-music-app.")
 
 # Keep the fork's Android version one patch ahead of the upstream version.
 # This runs on every upstream sync, so it must not pin a one-time version number.
-import re
 gradle_file = Path("android/app/build.gradle.kts")
-gradle_source = gradle_file.read_text(encoding="utf-8")
-code_match = re.search(r"(?m)^\\s*versionCode\\s*=\\s*(\\d+)\\s*$", gradle_source)
-name_match = re.search(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*
-, gradle_source)
-if not code_match or not name_match:
+gradle_lines = gradle_file.read_text(encoding="utf-8").splitlines()
+code_index = next((i for i, line in enumerate(gradle_lines) if line.strip().startswith("versionCode =")), None)
+name_index = next((i for i, line in enumerate(gradle_lines) if line.strip().startswith("versionName =")), None)
+if code_index is None or name_index is None:
     raise SystemExit("Cannot read upstream Android version metadata")
-upstream_code = int(code_match.group(1))
-upstream_name = name_match.group(1)
+upstream_code = int(gradle_lines[code_index].split("=", 1)[1].strip())
+upstream_name = gradle_lines[name_index].split('"')[1]
 parts = upstream_name.split(".")
 if len(parts) < 2 or not parts[-1].isdigit():
     raise SystemExit(f"Unsupported upstream versionName: {upstream_name}")
 parts[-1] = str(int(parts[-1]) + 1)
 youhuyan_name = ".".join(parts)
 youhuyan_code = upstream_code + 1
-gradle_source = gradle_source[:code_match.start(1)] + str(youhuyan_code) + gradle_source[code_match.end(1):]
-name_match = re.search(r'(?m)^\\s*versionName\\s*=\\s*"([^"]+)"\\s*
-, gradle_source)
-gradle_source = gradle_source[:name_match.start(1)] + youhuyan_name + gradle_source[name_match.end(1):]
-gradle_file.write_text(gradle_source, encoding="utf-8")
+indent_code = gradle_lines[code_index][:len(gradle_lines[code_index]) - len(gradle_lines[code_index].lstrip())]
+indent_name = gradle_lines[name_index][:len(gradle_lines[name_index]) - len(gradle_lines[name_index].lstrip())]
+gradle_lines[code_index] = f"{indent_code}versionCode = {youhuyan_code}"
+gradle_lines[name_index] = f'{indent_name}versionName = "{youhuyan_name}"'
+gradle_file.write_text("\n".join(gradle_lines) + "\n", encoding="utf-8")
 print(f"Applied: app version {youhuyan_name} ({youhuyan_code}), based on upstream {upstream_name} ({upstream_code}).")
