@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/android-release.yml"
       - "scripts/apply-reward-support.py"
+      - "android"
 
 permissions:
   contents: write
@@ -114,7 +115,7 @@ jobs:
                   abi = "armeabi-v7a"
               else:
                   raise SystemExit(f"Unknown APK ABI: {name}")
-              target = output / f"YouhuyanMusic-2.1.32-core-{abi}-release-332.apk"
+              target = output / f"YouhuyanMusic-2.1.33-core-{abi}-release-333.apk"
               apk.rename(target)
               print(f"Renamed: {name} -> {target.name}")
           PY
@@ -140,16 +141,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish Youhuyan Music 2.1.32 release
+      - name: Publish Youhuyan Music 2.1.33 release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Replace the just-published build so v2.1.32 contains the corrected support screen.
-          gh release delete v2.1.32 --yes --cleanup-tag || true
-          gh release create v2.1.32 \
-            --title "尤湖沿音乐 Android 正式版 v2.1.32" \
-            --notes "尤湖沿音乐 Android 正式版更新。\n\n包名：com.youhuyan.music\n版本：2.1.32（332）"
-          gh release upload v2.1.32 android/app/build/outputs/apk/core/release/*.apk
+          # Replace the just-published build so v2.1.33 contains the corrected support screen.
+          gh release delete v2.1.33 --yes --cleanup-tag || true
+          gh release create v2.1.33 \
+            --title "尤湖沿音乐 Android 正式版 v2.1.33" \
+            --notes "尤湖沿音乐 Android 正式版更新。\n\n包名：com.youhuyan.music\n版本：2.1.33（333）"
+          gh release upload v2.1.33 android/app/build/outputs/apk/core/release/*.apk
 
 
       - name: Remove signing material
