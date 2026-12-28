@@ -1,0 +1,55 @@
+name: Sync Android upstream and publish
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-android-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Check and sync AnhePlayer upstream
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Youhuyan repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+          submodules: false
+
+      - name: Update Android submodule to upstream main
+        id: sync
+        run: |
+          git submodule update --init android
+          OLD_SHA=$(git -C android rev-parse HEAD)
+          git -C android fetch origin main
+          NEW_SHA=$(git -C android rev-parse FETCH_HEAD)
+          echo "old_sha=$OLD_SHA" >> "$GITHUB_OUTPUT"
+          echo "new_sha=$NEW_SHA" >> "$GITHUB_OUTPUT"
+          if [ "$OLD_SHA" = "$NEW_SHA" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Android upstream has no new commits."
+            exit 0
+          fi
+          git -C android checkout --detach "$NEW_SHA"
+          git add android
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: sync Android upstream $NEW_SHA"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Report sync result
+        if: always()
+        run: |
+          echo "Upstream: https://github.com/raclen/AnhePlayer-Mobile"
+          echo "Youhuyan: https://github.com/huqingci1234/youhuyan-music-app"
+          echo "Old Android revision: ${{ steps.sync.outputs.old_sha }}"
+          echo "New Android revision: ${{ steps.sync.outputs.new_sha }}"
