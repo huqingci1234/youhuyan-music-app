@@ -115,8 +115,8 @@ for label_file in (
 print("Applied: launcher name 尤湖沿音乐.")
 
 
-// Keep the updater bound to the Youhuyan repository. The Android directory is
-// an upstream submodule, so these changes are applied after checkout on every CI build.
+# Keep the updater bound to the Youhuyan repository. The Android directory is
+# an upstream submodule, so these changes are applied after checkout on every CI build.
 updates_file = Path("android/app/src/main/java/com/dd3boh/outertune/updates/AppRelease.kt")
 updates_source = updates_file.read_text(encoding="utf-8")
 replacements = {
