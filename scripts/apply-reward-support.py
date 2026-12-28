@@ -119,18 +119,25 @@ print("Applied: launcher name 尤湖沿音乐.")
 # an upstream submodule, so these changes are applied after checkout on every CI build.
 updates_file = Path("android/app/src/main/java/com/dd3boh/outertune/updates/AppRelease.kt")
 updates_source = updates_file.read_text(encoding="utf-8")
-replacements = {
-    'https://github.com/raclen/AnhePlayer-Mobile': 'https://github.com/huqingci1234/youhuyan-music-app',
-    'https://api.github.com/repos/raclen/AnhePlayer-Mobile/releases?per_page=30': 'https://api.github.com/repos/huqingci1234/youhuyan-music-app/releases?per_page=30',
-    'Regex("^(?:AnhePlayer|OuterTune)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")': 'Regex("^(?:AnhePlayer|OuterTune)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")',
-}
-for old, new in replacements.items():
-    if old not in updates_source:
-        raise SystemExit(f"Cannot locate updater setting: {old}")
-    updates_source = updates_source.replace(old, new, 1)
+if 'https://github.com/raclen/AnhePlayer-Mobile' not in updates_source:
+    raise SystemExit("Cannot locate upstream project URL")
 updates_source = updates_source.replace(
-    'Regex("^(?:AnhePlayer|OuterTune)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")',
-    'Regex("^(?:AnhePlayer|OuterTune|YouhuyanMusic)-${Regex.escape(version)}-$flavorPattern-(arm64-v8a|armeabi-v7a)-release-(\\d+)\\.apk$")',
+    "https://github.com/raclen/AnhePlayer-Mobile",
+    "https://github.com/huqingci1234/youhuyan-music-app",
+    1,
+)
+if "https://api.github.com/repos/raclen/AnhePlayer-Mobile/releases?per_page=30" not in updates_source:
+    raise SystemExit("Cannot locate upstream Releases API")
+updates_source = updates_source.replace(
+    "https://api.github.com/repos/raclen/AnhePlayer-Mobile/releases?per_page=30",
+    "https://api.github.com/repos/huqingci1234/youhuyan-music-app/releases?per_page=30",
+    1,
+)
+if "(?:AnhePlayer|OuterTune)-" not in updates_source:
+    raise SystemExit("Cannot locate upstream APK asset naming rule")
+updates_source = updates_source.replace(
+    "(?:AnhePlayer|OuterTune)-",
+    "(?:AnhePlayer|OuterTune|YouhuyanMusic)-",
     1,
 )
 updates_file.write_text(updates_source, encoding="utf-8")
